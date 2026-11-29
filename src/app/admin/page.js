@@ -26,6 +26,8 @@ const STATUS_STYLES = {
   paid: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
   pending: "border-ember/40 bg-ember/5 text-silver-2",
   awaiting_authorisation: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+  awaiting_confirmation: "border-ember/50 bg-ember/10 text-ember",
+  reported: "border-ember/50 bg-ember/10 text-ember",
   failed: "border-red-500/40 bg-red-500/10 text-red-300",
   cancelled: "border-red-500/40 bg-red-500/10 text-red-300",
   expired: "border-white/15 bg-white/[0.03] text-ash",
@@ -52,6 +54,8 @@ export default function AdminPage() {
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState(null);
   const [tab, setTab] = useState("overview");
+  const [busyOrder, setBusyOrder] = useState("");
+  const [orderMessage, setOrderMessage] = useState("");
 
   const check = useCallback(async () => {
     try {
@@ -108,6 +112,31 @@ export default function AdminPage() {
     const res = await fetch("/api/admin");
     const overview = await res.json();
     if (overview.ok) setData(overview);
+  }
+
+  async function orderAction(action, orderId) {
+    if (busyOrder) return;
+    setBusyOrder(orderId);
+    setOrderMessage("");
+    try {
+      const res = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, orderId }),
+      });
+      const result = await res.json().catch(() => ({ ok: false }));
+      if (!res.ok || !result.ok) throw new Error(result.error || "Could not update order.");
+      setOrderMessage(
+        action === "verify-order"
+          ? "Payment verified — access granted."
+          : "Payment rejected."
+      );
+      await refresh();
+    } catch (err) {
+      setOrderMessage(err.message || "Could not update order.");
+    } finally {
+      setBusyOrder("");
+    }
   }
 
   if (authed === null) {
@@ -308,56 +337,104 @@ export default function AdminPage() {
           )}
 
           {tab === "orders" && (
-            <div className="card overflow-x-auto p-0">
-              <table className="w-full min-w-[760px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-white/10 text-[0.6rem] uppercase tracking-[0.2em] text-ash">
-                    <th className="px-5 py-4">Order</th>
-                    <th className="px-5 py-4">Title</th>
-                    <th className="px-5 py-4">Amount</th>
-                    <th className="px-5 py-4">Status</th>
-                    <th className="px-5 py-4">Phone</th>
-                    <th className="px-5 py-4">Created</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {orders.map((o) => (
-                    <tr key={o.id} className="border-b border-white/6 last:border-0 hover:bg-white/[0.02]">
-                      <td className="max-w-[180px] truncate px-5 py-3.5 font-mono text-[0.7rem] text-ash">
-                        {o.id}
-                      </td>
-                      <td className="px-5 py-3.5 font-semibold text-silver-2">
-                        {o.movie_id === "__cultural_pass__" ? "Cultural Pass" : o.movie_id}
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-metal">
-                        {money(o.amount_minor, o.currency)}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <span
-                          className={`inline-block rounded-full border px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] ${
-                            STATUS_STYLES[o.status] || "border-white/15 text-steel"
-                          }`}
-                        >
-                          {o.status.replace(/_/g, " ")}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-steel">
-                        {o.phone ? `+266 ${o.phone}` : "—"}
-                      </td>
-                      <td className="whitespace-nowrap px-5 py-3.5 text-ash">
-                        {timeLabel(o.created_at)}
-                      </td>
+            <div className="space-y-4">
+              {orderMessage && (
+                <p role="status" className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-silver-2">
+                  {orderMessage}
+                </p>
+              )}
+              <div className="card overflow-x-auto p-0">
+                <table className="w-full min-w-[900px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-white/10 text-[0.6rem] uppercase tracking-[0.2em] text-ash">
+                      <th className="px-5 py-4">Order</th>
+                      <th className="px-5 py-4">Title</th>
+                      <th className="px-5 py-4">Amount</th>
+                      <th className="px-5 py-4">Provider / Ref</th>
+                      <th className="px-5 py-4">Status</th>
+                      <th className="px-5 py-4">Phone</th>
+                      <th className="px-5 py-4">Created</th>
+                      <th className="px-5 py-4">Action</th>
                     </tr>
-                  ))}
-                  {orders.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="px-5 py-10 text-center text-ash">
-                        No orders yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {orders.map((o) => {
+                      const title =
+                        o.movie_id === "__cultural_pass__"
+                          ? "Cultural Pass"
+                          : o.movie_id === "__donation__"
+                            ? "Donation"
+                            : o.movie_id;
+                      const canVerify = !["paid", "failed", "cancelled", "expired"].includes(o.status);
+                      return (
+                        <tr key={o.id} className="border-b border-white/6 last:border-0 hover:bg-white/[0.02]">
+                          <td className="max-w-[170px] truncate px-5 py-3.5 font-mono text-[0.7rem] text-ash">
+                            {o.id}
+                          </td>
+                          <td className="px-5 py-3.5 font-semibold text-silver-2">{title}</td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-metal">
+                            {money(o.amount_minor, o.currency)}
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span className="block text-[0.7rem] uppercase tracking-wider text-steel">
+                              {o.provider || "—"}
+                            </span>
+                            <span className="block max-w-[180px] truncate font-mono text-[0.68rem] text-ash">
+                              {o.provider_ref || "—"}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span
+                              className={`inline-block rounded-full border px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] ${
+                                STATUS_STYLES[o.status] || "border-white/15 text-steel"
+                              }`}
+                            >
+                              {o.status.replace(/_/g, " ")}
+                            </span>
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-steel">
+                            {o.phone ? `+266 ${o.phone}` : "—"}
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-ash">
+                            {timeLabel(o.created_at)}
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5">
+                            {canVerify ? (
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  disabled={busyOrder === o.id}
+                                  onClick={() => orderAction("verify-order", o.id)}
+                                  className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-emerald-300 transition-colors hover:border-emerald-400 disabled:opacity-50"
+                                >
+                                  {busyOrder === o.id ? "Working…" : "Verify & Mark Paid"}
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busyOrder === o.id}
+                                  onClick={() => orderAction("reject-order", o.id)}
+                                  className="rounded-full border border-white/12 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-steel transition-colors hover:border-red-500/50 hover:text-red-300 disabled:opacity-50"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="text-[0.65rem] text-ash">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {orders.length === 0 && (
+                      <tr>
+                        <td colSpan={8} className="px-5 py-10 text-center text-ash">
+                          No orders yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 

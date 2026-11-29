@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { ensureSchema, query } from "@/lib/db";
+import { ensureSchema, query, withTransaction } from "@/lib/db";
 import { verifySession } from "@/lib/auth";
+import { DONATION_ID } from "@/lib/payments/ecocash";
 
 // GET /api/admin — founder-only operational overview.
 export async function GET() {
@@ -63,5 +64,74 @@ export async function GET() {
   } catch (err) {
     console.error("[admin] overview failed:", err);
     return NextResponse.json({ ok: false, error: "Could not load dashboard." }, { status: 500 });
+  }
+}
+
+// POST /api/admin - founder-only payment verification.
+// Manual EcoCash payments are reported by customers, then a staff member
+// confirms the money arrived and grants the entitlement.
+export async function POST(request) {
+  if (!(await verifySession())) {
+    return NextResponse.json({ ok: false, error: "Founder access required." }, { status: 401 });
+  }
+  const origin = request.headers.get("origin");
+  if (!origin || origin !== request.nextUrl.origin) {
+    return NextResponse.json({ ok: false, error: "Invalid request origin." }, { status: 403 });
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });
+  }
+  const action = String(body?.action || "");
+  const orderId = String(body?.orderId || "");
+  if (!orderId || !["verify-order", "reject-order"].includes(action)) {
+    return NextResponse.json({ ok: false, error: "Unknown action." }, { status: 400 });
+  }
+
+  try {
+    await ensureSchema();
+    const result = await withTransaction(async (client) => {
+      const found = await client.query("SELECT * FROM orders WHERE id = $1 FOR UPDATE", [orderId]);
+      if (found.rows.length === 0) {
+        const err = new Error("Order not found.");
+        err.status = 404;
+        throw err;
+      }
+      const order = found.rows[0];
+      const now = Date.now();
+
+      if (action === "reject-order") {
+        await client.query("UPDATE orders SET status = 'failed' WHERE id = $1 AND status <> 'paid'", [orderId]);
+        await client.query(
+          "INSERT INTO payment_audit (order_id, event, detail, created_at) VALUES ($1,$2,$3,$4)",
+          [orderId, "staff_rejected", "", now]
+        );
+        return { status: "failed" };
+      }
+
+      if (order.status === "paid") return { status: "paid", already: true };
+
+      await client.query("UPDATE orders SET status = 'paid' WHERE id = $1", [orderId]);
+      if (order.movie_id !== DONATION_ID) {
+        await client.query(
+          "INSERT INTO entitlements (user_key, movie_id, order_id, paid_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+          [order.user_key, order.movie_id, orderId, now]
+        );
+      }
+      await client.query(
+        "INSERT INTO payment_audit (order_id, event, detail, created_at) VALUES ($1,$2,$3,$4)",
+        [orderId, "staff_verified", String(order.provider_ref || ""), now]
+      );
+      return { status: "paid", donation: order.movie_id === DONATION_ID };
+    });
+    return NextResponse.json({ ok: true, ...result });
+  } catch (err) {
+    console.error("[admin] payment action failed:", err);
+    return NextResponse.json(
+      { ok: false, error: err.message || "Could not update order." },
+      { status: err.status || 500 }
+    );
   }
 }

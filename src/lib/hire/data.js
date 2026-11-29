@@ -617,12 +617,13 @@ export async function createQuote(payload, customerId = "") {
 
 const SETTINGS_FALLBACK = {
   paymentInstructions: {
-    status: "draft",
+    status: "approved",
     note:
-      "Draft — pending Oxsnow confirmation. Do not send money until studio staff confirm your booking and payment details.",
+      "Pay only after Oxsnow staff confirm your booking and the exact amount. Then report the transaction reference on your booking so we can verify it.",
     bank_transfer: "Draft — bank details to be supplied by Oxsnow Studio.",
     mpesa: "Draft — M-Pesa business number to be supplied by Oxsnow Studio.",
-    ecocash: "Draft — EcoCash number to be supplied by Oxsnow Studio.",
+    ecocash:
+      "EcoCash merchant 129091 — dial *200#, choose Pay Merchant, enter 129091, enter the exact amount, then your PIN. Keep the SMS and report the reference on your booking.",
   },
   terms: {
     status: "draft",

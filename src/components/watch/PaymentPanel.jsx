@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Film, Ticket } from "lucide-react";
+import EcoCashInstructions from "@/components/payments/EcoCashInstructions";
+import { isValidEcocashReference } from "@/lib/payments/ecocash";
 
 const BUYER_KEY = "oxsnow-buyer-uid";
 
@@ -23,10 +25,12 @@ function getBuyerKey() {
 }
 
 const STATUS_COPY = {
-  awaiting_authorisation: "Check your phone — approve the M-Pesa prompt and enter your PIN.",
+  awaiting_authorisation: "Check your phone - approve the M-Pesa prompt and enter your PIN.",
+  awaiting_confirmation:
+    "Payment reported. Our team will verify it and unlock your film. You can close this and check back shortly.",
   paid: "Payment confirmed. Your film is unlocked.",
   purchased: "You already own this film. It's unlocked.",
-  failed: "Payment failed — you were not charged.",
+  failed: "Payment failed - you were not charged.",
   cancelled: "Payment cancelled. No charge was made.",
   expired: "This order expired. Start again when you're ready.",
 };
@@ -35,17 +39,17 @@ const isTerminal = (s) => ["paid", "failed", "cancelled", "expired", "purchased"
 
 const METHODS = [
   {
-    id: "mpesa",
-    name: "M-PESA",
-    logo: "/brand/payments/mpesa.png",
+    id: "ecocash",
+    name: "EcoCash",
+    logo: "/brand/payments/ecocash.jpg",
     available: true,
     badgeBg: "#FFFFFF",
   },
   {
-    id: "ecocash",
-    name: "EcoCash",
-    logo: "/brand/payments/ecocash.jpg",
-    available: false,
+    id: "mpesa",
+    name: "M-PESA",
+    logo: "/brand/payments/mpesa.png",
+    available: true,
     badgeBg: "#FFFFFF",
   },
 ];
@@ -59,8 +63,11 @@ export default function PaymentPanel({
   passMode = false,
 }) {
   const reduced = useReducedMotion();
-  const [method, setMethod] = useState("mpesa");
+  const [method, setMethod] = useState("ecocash");
   const [phone, setPhone] = useState("");
+  const [ecophone, setEcophone] = useState("");
+  const [reference, setReference] = useState("");
+  const [amountPaid, setAmountPaid] = useState("");
   const [status, setStatus] = useState("");
   const [orderId, setOrderId] = useState("");
   const [error, setError] = useState("");
@@ -89,7 +96,8 @@ export default function PaymentPanel({
     } catch (err) { setStatus(""); setError(err.message); }
   }
 
-  const pending = status === "busy" || status === "awaiting_authorisation";
+  const reported = status === "awaiting_confirmation";
+  const pending = status === "busy" || (method === "mpesa" && status === "awaiting_authorisation");
   const submitting = status === "busy";
   const success = status === "paid" || status === "purchased";
 
@@ -144,14 +152,56 @@ export default function PaymentPanel({
           setStatus(data.status);
         }
       } catch {
-        /* transient network error — keep polling */
+        /* transient network error - keep polling */
       }
     }, 2500);
   };
 
   const pay = async () => {
     setError("");
-    if (method !== "mpesa") return;
+
+    if (method === "ecocash") {
+      if (!isValidEcocashReference(reference)) {
+        setError("Enter the EcoCash confirmation reference from your SMS.");
+        return;
+      }
+      if (String(amountPaid).trim() === "") {
+        setError("Enter the amount you paid.");
+        return;
+      }
+      setStatus("busy");
+      try {
+        const r = await fetch("/api/payments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            method: "ecocash",
+            movieId: titleId,
+            userKey: getBuyerKey(),
+            phone: ecophone,
+            reference,
+            amountPaid,
+          }),
+        });
+        const data = await r.json();
+        if (data.alreadyOwned) {
+          setStatus("purchased");
+          return;
+        }
+        if (data.ok && data.orderId) {
+          setOrderId(data.orderId);
+          setStatus(data.status || "awaiting_confirmation");
+          return;
+        }
+        setStatus("");
+        setError(data.error || "Could not report payment.");
+      } catch {
+        setStatus("");
+        setError("Network error - please try again.");
+      }
+      return;
+    }
+
     if (!/^5\d{7}$/.test(phone.replace(/[\s-]/g, ""))) {
       setError("Enter a valid 8-digit M-Pesa number starting with 5.");
       return;
@@ -161,7 +211,7 @@ export default function PaymentPanel({
       const r = await fetch("/api/payments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ movieId: titleId, userKey: getBuyerKey(), phone }),
+        body: JSON.stringify({ method: "mpesa", movieId: titleId, userKey: getBuyerKey(), phone }),
       });
       const data = await r.json();
       if (data.alreadyOwned) {
@@ -179,7 +229,7 @@ export default function PaymentPanel({
       setError(data.error || "Could not start payment.");
     } catch {
       setStatus("");
-      setError("Network error — please try again.");
+      setError("Network error - please try again.");
     }
   };
 
@@ -188,19 +238,25 @@ export default function PaymentPanel({
 
   const primaryLabel = pending
     ? status === "busy"
-      ? "Starting…"
-      : "Waiting for approval…"
+      ? "Submitting..."
+      : "Waiting for approval..."
     : success
       ? "Watch film"
-      : method === "ecocash"
-        ? "EcoCash coming soon"
-        : status
-          ? "Try again"
-          : "Continue with M-PESA";
+      : reported
+        ? "Done"
+        : method === "ecocash"
+          ? "I've paid - submit reference"
+          : status
+            ? "Try again"
+            : "Continue with M-PESA";
 
   const onPrimary = () => {
     if (success) {
       onUnlocked?.();
+      onClose();
+      return;
+    }
+    if (reported) {
       onClose();
       return;
     }
@@ -255,7 +311,7 @@ export default function PaymentPanel({
             aria-label="Close payment"
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/20 bg-black/50 text-silver transition-colors hover:border-ember hover:text-ember focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember disabled:opacity-40"
           >
-            ✕
+            x
           </button>
         </div>
 
@@ -300,13 +356,13 @@ export default function PaymentPanel({
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  aria-label={`${m.name}${m.available ? "" : " (coming soon)"}`}
-                  onClick={() => !pending && setMethod(m.id)}
+                  aria-label={m.name}
+                  onClick={() => !pending && !reported && setMethod(m.id)}
                   className={`group flex h-[84px] items-center gap-2.5 rounded-xl border px-3 text-left transition-[border-color,background-color] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ember ${
                     active
                       ? "border-ember/80 bg-ember/8"
                       : "border-white/12 bg-white/[0.02] hover:border-white/30"
-                  } ${!m.available && !active ? "opacity-75" : ""}`}
+                  }`}
                 >
                   <span
                     className="grid h-[64px] min-w-0 flex-1 place-items-center overflow-hidden rounded-md"
@@ -325,14 +381,14 @@ export default function PaymentPanel({
                       active ? "border-ember bg-ember text-black" : "border-white/25 text-transparent"
                     }`}
                   >
-                    ✓
+                    x
                   </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Detail reveal — only after selection, never both at once */}
+          {/* Detail reveal - only after selection, never both at once */}
           <AnimatePresence initial={false} mode="wait">
             <motion.div
               key={method}
@@ -364,16 +420,66 @@ export default function PaymentPanel({
                       className="mt-2 h-11 w-full rounded-full border border-white/15 bg-black/40 px-4 text-sm text-silver outline-none placeholder:text-ash focus:border-ember disabled:opacity-50"
                     />
                     <p className="mt-2 text-[0.72rem] leading-relaxed text-ash">
-                      You&apos;ll get a prompt on this phone — approve it and enter your M-Pesa PIN to
+                      You&apos;ll get a prompt on this phone - approve it and enter your M-Pesa PIN to
                       complete the payment.
+                    </p>
+                    <p className="mt-2 text-[0.72rem] leading-relaxed text-ember/90">
+                      M-Pesa is still being activated. EcoCash works right now.
                     </p>
                   </>
                 ) : (
-                  <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-                    <p className="text-[0.72rem] leading-relaxed text-steel">
-                      EcoCash payments aren&apos;t live yet — the provider integration is still being
-                      onboarded. Your film selection is kept; you can switch to M-PESA to pay now.
-                    </p>
+                  <div className="space-y-4">
+                    <EcoCashInstructions />
+                    <div>
+                      <label htmlFor="ec-ref" className="block text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-steel">
+                        Transaction reference
+                      </label>
+                      <input
+                        id="ec-ref"
+                        type="text"
+                        autoComplete="off"
+                        value={reference}
+                        onChange={(e) => setReference(e.target.value)}
+                        placeholder="From your EcoCash SMS"
+                        disabled={pending || reported}
+                        className="mt-2 h-11 w-full rounded-full border border-white/15 bg-black/40 px-4 text-sm text-silver outline-none placeholder:text-ash focus:border-ember disabled:opacity-50"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="ec-amount" className="block text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-steel">
+                          Amount paid (M)
+                        </label>
+                        <input
+                          id="ec-amount"
+                          type="number"
+                          inputMode="decimal"
+                          min="1"
+                          step="0.01"
+                          value={amountPaid}
+                          onChange={(e) => setAmountPaid(e.target.value)}
+                          placeholder={passMode ? "100.00" : "25.00"}
+                          disabled={pending || reported}
+                          className="mt-2 h-11 w-full rounded-full border border-white/15 bg-black/40 px-4 text-sm text-silver outline-none placeholder:text-ash focus:border-ember disabled:opacity-50"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="ec-phone" className="block text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-steel">
+                          Phone (optional)
+                        </label>
+                        <input
+                          id="ec-phone"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
+                          value={ecophone}
+                          onChange={(e) => setEcophone(e.target.value)}
+                          placeholder="6X XXX XXX"
+                          disabled={pending || reported}
+                          className="mt-2 h-11 w-full rounded-full border border-white/15 bg-black/40 px-4 text-sm text-silver outline-none placeholder:text-ash focus:border-ember disabled:opacity-50"
+                        />
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -383,12 +489,16 @@ export default function PaymentPanel({
           {/* Total */}
           <div className="mt-5 flex items-center justify-between rounded-xl border border-white/8 bg-white/[0.025] px-4 py-3">
             <span className="text-xs text-steel">
-              {passMode ? "Total — 30-day pass" : "Total — fixed price, no conversion"}
+              {passMode ? "Total - 30-day pass" : "Total - fixed price, no conversion"}
             </span>
             <span className="text-sm font-bold text-metal">{priceLabel}</span>
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-silver-2">Live payments are awaiting provider activation.</p>
-          {simulatorEnabled && <div className="mt-4 rounded-xl border border-amber-400/30 p-4 text-sm text-silver-2"><p className="font-bold text-amber-200">Local test payments · no real money</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={pending} onClick={() => simulate("success")} className="btn btn-ghost">Simulate success</button><button type="button" disabled={pending} onClick={() => simulate("failed")} className="btn btn-ghost">Simulate failure</button></div></div>}
+          <p className="mt-3 text-xs leading-relaxed text-silver-2">
+            {method === "ecocash"
+              ? "EcoCash payments are verified by our team, usually within business hours."
+              : "M-Pesa live payments are awaiting provider activation."}
+          </p>
+          {simulatorEnabled && <div className="mt-4 rounded-xl border border-amber-400/30 p-4 text-sm text-silver-2"><p className="font-bold text-amber-200">Local test payments - no real money</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={pending} onClick={() => simulate("success")} className="btn btn-ghost">Simulate success</button><button type="button" disabled={pending} onClick={() => simulate("failed")} className="btn btn-ghost">Simulate failure</button></div></div>}
 
           {error && (
             <p role="alert" className="mt-3 text-sm text-red-400">
@@ -411,17 +521,17 @@ export default function PaymentPanel({
                   className={`mt-4 rounded-xl border p-4 text-sm leading-relaxed ${
                     success
                       ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                      : pending
+                      : pending || reported
                         ? "border-ember/40 bg-ember/5 text-silver-2"
                         : "border-red-500/40 bg-red-500/10 text-red-300"
                   }`}
                 >
                   {status === "paid" && passMode
-                    ? "Payment confirmed. The Cultural Pass is active — everything is unlocked."
+                    ? "Payment confirmed. The Cultural Pass is active - everything is unlocked."
                     : STATUS_COPY[status]}
                   {simulated && (
                     <span className="mt-1 block text-[0.65rem] font-bold uppercase tracking-[0.2em] text-amber-400">
-                      Test mode — simulated payment, no real money
+                      Test mode - simulated payment, no real money
                     </span>
                   )}
                 </div>
@@ -439,7 +549,7 @@ export default function PaymentPanel({
           <button
             type="button"
             onClick={onPrimary}
-            disabled={pending || method === "ecocash"}
+            disabled={pending}
             className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-55"
           >
             {primaryLabel}
