@@ -38,6 +38,18 @@ export const metadata = {
       "Crafting culturally rooted tales through high cinematic innovation.",
     type: "website",
   },
+  appleWebApp: {
+    capable: true,
+    title: "Oxsnow",
+    statusBarStyle: "black-translucent",
+  },
+  icons: {
+    apple: "/brand/oxsnow-logo.png",
+  },
+};
+
+export const viewport = {
+  themeColor: "#101010",
 };
 
 export default function RootLayout({ children }) {

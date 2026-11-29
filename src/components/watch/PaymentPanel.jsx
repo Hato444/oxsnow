@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Film, Ticket } from "lucide-react";
 import EcoCashInstructions from "@/components/payments/EcoCashInstructions";
+import ReportedBanner from "@/components/payments/ReportedBanner";
 import { isValidEcocashReference } from "@/lib/payments/ecocash";
 
 const BUYER_KEY = "oxsnow-buyer-uid";
@@ -27,7 +28,7 @@ function getBuyerKey() {
 const STATUS_COPY = {
   awaiting_authorisation: "Check your phone - approve the M-Pesa prompt and enter your PIN.",
   awaiting_confirmation:
-    "Payment reported. Our team will verify it and unlock your film. You can close this and check back shortly.",
+    "Payment reported. We usually verify EcoCash within 10–30 minutes while the studio is online. Keep this tab open — it unlocks automatically once approved.",
   paid: "Payment confirmed. Your film is unlocked.",
   purchased: "You already own this film. It's unlocked.",
   failed: "Payment failed - you were not charged.",
@@ -76,6 +77,7 @@ export default function PaymentPanel({
   const panelRef = useRef(null);
   const pollRef = useRef(null);
   const returnFocusRef = useRef(null);
+  const unlockedRef = useRef(false);
 
   const titleId = movieId || item?.title || "";
 
@@ -157,6 +159,40 @@ export default function PaymentPanel({
     }, 2500);
   };
 
+  const startManualPolling = (id) => {
+    stopPolling();
+    let attempts = 0;
+    pollRef.current = setInterval(async () => {
+      attempts += 1;
+      if (attempts > 240) {
+        stopPolling();
+        return;
+      }
+      try {
+        const r = await fetch(
+          `/api/payments?orderId=${encodeURIComponent(id)}&userKey=${encodeURIComponent(getBuyerKey())}`
+        );
+        const data = await r.json();
+        if (!data.ok || !data.status) return;
+        if (data.status === "paid") {
+          stopPolling();
+          setStatus("paid");
+          if (!unlockedRef.current) {
+            unlockedRef.current = true;
+            onUnlocked?.();
+          }
+          return;
+        }
+        if (["failed", "cancelled", "expired"].includes(data.status)) {
+          stopPolling();
+          setStatus(data.status);
+        }
+      } catch {
+        /* transient network error - keep polling */
+      }
+    }, 15000);
+  };
+
   const pay = async () => {
     setError("");
 
@@ -191,6 +227,9 @@ export default function PaymentPanel({
         if (data.ok && data.orderId) {
           setOrderId(data.orderId);
           setStatus(data.status || "awaiting_confirmation");
+          if (data.status !== "paid" && data.status !== "purchased") {
+            startManualPolling(data.orderId);
+          }
           return;
         }
         setStatus("");
@@ -274,6 +313,11 @@ export default function PaymentPanel({
       transition={{ duration: dur }}
     >
       <div className="absolute inset-0 bg-black/85 backdrop-blur-md" onClick={submitting ? undefined : onClose} />
+
+      <ReportedBanner
+        show={reported}
+        message="We usually verify EcoCash within 10–30 minutes while the studio is online. Keep this tab open — your film unlocks automatically once approved."
+      />
 
       <motion.div
         ref={panelRef}
@@ -495,7 +539,7 @@ export default function PaymentPanel({
           </div>
           <p className="mt-3 text-xs leading-relaxed text-silver-2">
             {method === "ecocash"
-              ? "EcoCash payments are verified by our team, usually within business hours."
+              ? "EcoCash payments are verified by our team, usually within 10–30 minutes while the studio is online."
               : "M-Pesa live payments are awaiting provider activation."}
           </p>
           {simulatorEnabled && <div className="mt-4 rounded-xl border border-amber-400/30 p-4 text-sm text-silver-2"><p className="font-bold text-amber-200">Local test payments - no real money</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={pending} onClick={() => simulate("success")} className="btn btn-ghost">Simulate success</button><button type="button" disabled={pending} onClick={() => simulate("failed")} className="btn btn-ghost">Simulate failure</button></div></div>}

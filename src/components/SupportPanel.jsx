@@ -134,8 +134,9 @@ export default function SupportPanel() {
 
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
             {status === "reported" && (
-              <p role="status" className="rounded-lg border border-ember/40 bg-ember/5 px-4 py-3 text-sm text-silver-2">
-                Payment reported. Our team will verify it shortly. Thank you for backing the stories.
+              <p role="status" className="rounded-lg border border-ember/40 bg-ember/10 px-4 py-3 text-sm leading-relaxed text-silver-2">
+                Payment reported. We usually verify EcoCash within 10–30 minutes while the studio is
+                online. Thank you for backing the stories.
               </p>
             )}
 

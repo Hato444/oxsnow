@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { ensureSchema, query } from "@/lib/db";
 import { getCustomerSession } from "@/lib/auth";
 import {
@@ -18,6 +18,7 @@ import {
   normalizeEcocashPhone,
 } from "@/lib/payments/ecocash";
 import { films } from "@/lib/site";
+import { sendAdminPush } from "@/lib/push";
 
 const ORDER_TTL_MS = 15 * 60 * 1000;
 const MANUAL_ORDER_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -92,6 +93,19 @@ async function createManualEcocashOrder({ userKey, movie, amountMinor, phone, re
     [id, movie.title, userKey, amountMinor, CURRENCY, phone, reference, now, now + MANUAL_ORDER_TTL_MS]
   );
   audit(id, "ecocash_reported", `${reference} amount=${amountMinor}`);
+  const amountLabel = `M${(amountMinor / 100).toFixed(2)}`;
+  after(async () => {
+    try {
+      await sendAdminPush({
+        title: "New EcoCash payment waiting",
+        body: `${amountLabel} - ${movie.displayName} - verify it in Admin.`,
+        orderId: id,
+        url: "/admin",
+      });
+    } catch (err) {
+      console.error("[push] admin notify failed:", err);
+    }
+  });
   return {
     ok: true,
     orderId: id,

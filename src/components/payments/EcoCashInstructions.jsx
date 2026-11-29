@@ -27,6 +27,9 @@ export default function EcoCashInstructions({ showCode = true }) {
         Then come back here and enter the Transaction Reference + Amount from your SMS so we can
         confirm your payment.
       </p>
+      <p className="mt-3 rounded-lg border border-ember/40 bg-ember/10 px-3 py-2 text-center text-[0.72rem] font-semibold leading-snug text-ember">
+        Usually verified within 10–30 minutes while the studio is online.
+      </p>
     </div>
   );
 }

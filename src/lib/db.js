@@ -118,6 +118,16 @@ CREATE TABLE IF NOT EXISTS payment_audit (
   created_at BIGINT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  endpoint TEXT PRIMARY KEY,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  user_agent TEXT DEFAULT '',
+  label TEXT DEFAULT '',
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at BIGINT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS academy_applications (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,

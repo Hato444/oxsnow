@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import AdminHire from "@/components/hire/AdminHire";
 import AdminFilms from "@/components/AdminFilms";
+import AdminPushToggle from "@/components/admin/AdminPushToggle";
 
 function timeLabel(ts) {
   try {
@@ -56,6 +57,8 @@ export default function AdminPage() {
   const [tab, setTab] = useState("overview");
   const [busyOrder, setBusyOrder] = useState("");
   const [orderMessage, setOrderMessage] = useState("");
+  const [toast, setToast] = useState(null);
+  const prevVerifyRef = useRef(null);
 
   const check = useCallback(async () => {
     try {
@@ -108,11 +111,34 @@ export default function AdminPage() {
     setData(null);
   }
 
-  async function refresh() {
-    const res = await fetch("/api/admin");
+  const refresh = useCallback(async () => {
+    const res = await fetch("/api/admin", { cache: "no-store" });
     const overview = await res.json();
     if (overview.ok) setData(overview);
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!authed) return undefined;
+    const id = setInterval(() => {
+      refresh();
+    }, 20000);
+    return () => clearInterval(id);
+  }, [authed, refresh]);
+
+  useEffect(() => {
+    if (!data) return;
+    const count = (data.orders || []).filter((o) => o.status === "awaiting_confirmation").length;
+    if (prevVerifyRef.current !== null && count > prevVerifyRef.current) {
+      setToast({ id: Date.now(), text: "New EcoCash payment waiting — open Payments to Verify." });
+    }
+    prevVerifyRef.current = count;
+  }, [data]);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(null), 9000);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   async function orderAction(action, orderId) {
     if (busyOrder) return;
@@ -188,8 +214,11 @@ export default function AdminPage() {
 
   const rev = data?.revenue || {};
   const orders = data?.orders || [];
+  const verifyOrders = orders.filter((o) => o.status === "awaiting_confirmation");
+  const verifyCount = verifyOrders.length;
   const TABS = [
     { id: "overview", label: "Overview" },
+    { id: "verify", label: `Payments to Verify (${verifyCount})` },
     { id: "orders", label: `Orders (${orders.length})` },
     { id: "academy", label: `Academy (${data?.academy?.length || 0})` },
     { id: "services", label: `Project briefs (${data?.serviceEnquiries?.length || 0})` },
@@ -201,6 +230,35 @@ export default function AdminPage() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-5 pb-24 pt-36 sm:px-8">
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            initial={{ y: -80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -80, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 top-0 z-[140] px-3 pt-[max(0.5rem,env(safe-area-inset-top))]"
+          >
+            <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 rounded-xl border border-ember/50 bg-[#1b0d07] px-4 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+              <p role="status" className="text-sm font-semibold text-silver-2">
+                {toast.text}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setToast(null);
+                  setTab("verify");
+                }}
+                className="shrink-0 rounded-full border border-ember/50 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-ember"
+              >
+                View
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow flex items-center gap-3">
@@ -211,7 +269,8 @@ export default function AdminPage() {
             Operations Dashboard
           </h1>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <AdminPushToggle />
           <button
             type="button"
             onClick={refresh}
@@ -280,6 +339,26 @@ export default function AdminPage() {
                 <Stat label="Failed / Cancelled" value={rev.failed_count || "0"} />
                 <Stat label="Accounts" value={data?.customers?.total || "0"} />
               </div>
+
+              {verifyCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setTab("verify")}
+                  className="flex w-full items-center justify-between gap-4 rounded-xl border border-ember/50 bg-ember/10 px-5 py-4 text-left transition-colors hover:border-ember"
+                >
+                  <span>
+                    <span className="block text-sm font-bold text-ember">
+                      {verifyCount} EcoCash payment{verifyCount === 1 ? "" : "s"} waiting for verification
+                    </span>
+                    <span className="mt-0.5 block text-xs text-silver-2">
+                      Verify each reference against your merchant SMS or statement.
+                    </span>
+                  </span>
+                  <span className="shrink-0 rounded-full bg-ember px-4 py-2 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-black">
+                    Review
+                  </span>
+                </button>
+              )}
 
               <div className="grid gap-6 lg:grid-cols-2">
                 <div className="card p-6">
@@ -435,6 +514,105 @@ export default function AdminPage() {
                   </tbody>
                 </table>
               </div>
+            </div>
+          )}
+
+          {tab === "verify" && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-bold text-metal">Payments to Verify</h2>
+                  <p className="mt-1 text-sm leading-relaxed text-steel">
+                    EcoCash reports waiting. Match the reference, amount and time against your merchant
+                    records before approving. Verified payments unlock the film or pass automatically.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={refresh}
+                  className="rounded-full border border-white/12 px-5 py-2.5 text-[0.65rem] font-bold uppercase tracking-[0.18em] text-steel transition-colors hover:border-ember hover:text-ember"
+                >
+                  Refresh
+                </button>
+              </div>
+
+              {orderMessage && (
+                <p role="status" className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-silver-2">
+                  {orderMessage}
+                </p>
+              )}
+
+              {verifyOrders.length === 0 ? (
+                <div className="card p-10 text-center">
+                  <p className="text-sm text-steel">Nothing waiting. Every EcoCash payment is verified.</p>
+                </div>
+              ) : (
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {verifyOrders.map((o) => {
+                    const title =
+                      o.movie_id === "__cultural_pass__"
+                        ? "Cultural Pass"
+                        : o.movie_id === "__donation__"
+                          ? "Donation"
+                          : o.movie_id;
+                    return (
+                      <article key={o.id} className="card p-5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-ember">
+                              Awaiting verification
+                            </p>
+                            <h3 className="mt-1 text-lg font-bold text-metal">{title}</h3>
+                          </div>
+                          <span className="text-lg font-black text-fire">
+                            {money(o.amount_minor, o.currency)}
+                          </span>
+                        </div>
+                        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                          <div>
+                            <dt className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-ash">Reference</dt>
+                            <dd className="mt-0.5 break-all font-mono text-[0.75rem] text-silver-2">
+                              {o.provider_ref || "—"}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-ash">Phone</dt>
+                            <dd className="mt-0.5 text-[0.75rem] text-silver-2">
+                              {o.phone ? `+266 ${o.phone}` : "—"}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-ash">Reported</dt>
+                            <dd className="mt-0.5 text-[0.75rem] text-silver-2">{timeLabel(o.created_at)}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-ash">Order</dt>
+                            <dd className="mt-0.5 truncate font-mono text-[0.65rem] text-ash">{o.id}</dd>
+                          </div>
+                        </dl>
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            disabled={busyOrder === o.id}
+                            onClick={() => orderAction("verify-order", o.id)}
+                            className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-emerald-300 transition-colors hover:border-emerald-400 disabled:opacity-50"
+                          >
+                            {busyOrder === o.id ? "Working…" : "Verify & Mark Paid"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busyOrder === o.id}
+                            onClick={() => orderAction("reject-order", o.id)}
+                            className="rounded-full border border-white/12 px-4 py-2 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-steel transition-colors hover:border-red-500/50 hover:text-red-300 disabled:opacity-50"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
