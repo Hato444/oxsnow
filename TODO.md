@@ -1,5 +1,81 @@
 # Oxsnow Studio — project status and next actions
 
+## 2026-11-30 — Verification pass and follow-up
+
+Verified locally this session:
+
+- [x] `npm test` — 20/20 passed (EcoCash, hire rules, services, Sony request policy and VOD simulator).
+- [x] `npm run build` — passed; 47 pages generated, including `/api/admin/push` and `/manifest.webmanifest`.
+- [x] `npm run lint` — 0 errors, 18 `<img>` warnings (no new errors).
+
+Verified on the live site (https://oxsnow.vercel.app):
+
+- [x] `/` → 200, `/manifest.webmanifest` → 200, `/sw.js` → 200, `/api/admin/push` → 401 (correct: founder auth required). The last pushed build is serving the PWA/push assets.
+
+Fixed this session:
+
+- [x] Hire payment instructions: the saved `hire_settings.payment_instructions` row was still `status: draft` with "Draft — EcoCash number to be supplied by Oxsnow Studio." It is now the approved merchant `129091` instructions, with an audit row written. `src/lib/db.js` seed updated so fresh databases match. Verified before/after in the live database.
+- [x] Added the missing public `NEXT_PUBLIC_ECOCASH_MERCHANT_CODE=129091` to local `.env.local` (gitignored).
+- [x] Corrected the stale EcoCash and donations notes below.
+
+Vercel configuration and deployment:
+
+- [x] Added `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (Secrets) and `NEXT_PUBLIC_ECOCASH_MERCHANT_CODE` (Config) to the **Production** environment with `vercel env add`, sourcing values from local `.env.local` via stdin. The private key was never printed or committed.
+- [x] Deployed to production with `vercel --prod --yes`. Deployment `dpl_6FZp53nJXvbk7YFhT9d8DRoch4N5` is READY and aliased to https://oxsnow.vercel.app (build passed on Vercel: 47 pages).
+
+Still blocked / not executed here:
+
+- [ ] One real admin device with Web Push and one small real EcoCash payment end to end (toast → verify → film auto-unlock): requires a physical enrolled device and real money; cannot be executed from this environment. On iPhone, Add to Home Screen first.
+- [ ] Optional later: separate admin logins, customer email on verification, automatic EcoCash API.
+
+## 2026-11-29 — Short status and tomorrow's list
+
+Done tonight (verified locally, pushed):
+
+- [x] Manual EcoCash (merchant `129091`) for films, Cultural Pass, hire and donations; reports stored as `awaiting_confirmation`.
+- [x] Admin **Payments to Verify (N)** tab with badge, toast and 20s poll; **Verify & Mark Paid** grants the entitlement.
+- [x] Web Push toggle per admin device + service worker + VAPID + PWA manifest; customer warning, top banner and 15s auto-unlock polling.
+- [x] `npm run build` passed; `npm test` 20/20; ESLint 0 errors (2 old `<img>` warnings). Pushed: `oxsnow` fe31793, `default-memory` fe97827.
+
+Tomorrow (status updated 2026-11-30):
+
+- [x] Add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `NEXT_PUBLIC_ECOCASH_MERCHANT_CODE` to Vercel (done 2026-11-30 via `vercel env add`; private key never printed or committed).
+- [x] Deploy, then check `/manifest.webmanifest`, `/sw.js` and `/api/admin/push` on the live site — deployed `dpl_6FZp53nJXvbk7YFhT9d8DRoch4N5`; all reachable (200/200/401).
+- [ ] Enable notifications on one real admin device and run one small real payment end to end: toast/popup → verify → film auto-unlocks. On iPhone, Add to Home Screen first. Requires studio device and real money.
+- [x] In Admin → Hire → Settings, save the merchant `129091` instructions (old saved "Draft" text overrides the fallback) — done via the live `hire_settings` row plus the `src/lib/db.js` seed.
+- [x] Correct the stale notes below: EcoCash and donations are no longer "coming soon".
+- [ ] Optional later: separate admin logins, customer email on verification, automatic EcoCash API.
+
+## 2026-11-24 — Centralized film management and dynamic VOD (planned)
+
+**Goal:** Let authorized Oxsnow staff manage film releases, media and the public VOD catalogue without editing code or redeploying for ordinary catalogue changes. This is a requested project, not an implemented or production-ready feature. Continue from this checklist when work resumes.
+
+### Current evidence and initial projections
+
+- `src/app/community/page.js` contains Community and Events feed choices. `src/components/AdminFilms.jsx` and `src/app/api/admin/films/route.js` already support founder-authorized **private metadata drafts**, stored in `meta`; the existing interface explicitly says uploads and publishing are not available there yet.
+- `src/lib/site.js` still contains static film and VOD records, including `movie: null` entries. `src/lib/payments/catalog.js` maps a fixed list of titles to environment-based movie URLs. Inspect the current implementation and production configuration again before deciding what to reuse.
+- `src/app/api/community/upload/route.js` authenticates staff but buffers files through the server, limits them to 4 MB and uploads them publicly. It is not a suitable protected full-film upload mechanism as written.
+- `src/app/api/payments/route.js` currently sets `CREDIT_SALES_READY = false`. Existing VOD credit/session work and the development simulator need real PostgreSQL, provider, private-storage and browser verification; do not mistake test simulation for a live payment or bypass this restriction.
+- [ ] **Before implementation**, provide the user with an evidence-based breakdown of existing components, extensions, new database structures, estimated time per component and total time, storage/bandwidth and recurring-cost assumptions, payment/streaming dependencies and genuine blockers. Obtain current provider pricing and usage estimates before quoting costs; estimates are not yet established. Then continue implementation without waiting for approval unless genuinely blocked.
+
+### Implementation
+
+- [ ] Add a founder/staff-authorized **Movies Feed** alongside Community and Events, reusing existing controls and drafts where appropriate. Support create, edit, search/filter, preview, draft, publish/unpublish, schedule, archive, featured and catalogue placement; ordinary users must not gain publishing or upload access.
+- [ ] Design persistent, migration-safe film, media, collection, placement and publication records with immutable stable film IDs. Migrate genuine existing films and private drafts without changing existing orders, watchlists, customer entitlements, metadata or assets; preserve a rollback plan and never replace one purchased film with another under the same ID.
+- [ ] Manage title, synopsis, year, genre, duration, language, supported subtitles, director/cast, portrait poster, landscape image, teaser/trailer, protected full movie, collection and publication schedule. Use validated, resumable/direct large-file uploads with real progress, retry and private full-film storage; keep promotional media public only where appropriate.
+- [ ] Implement draft, uploading/processing, ready, scheduled, published, unpublished and archived lifecycle states. Enforce readiness for paid playback; allow explicitly labelled teaser-only upcoming films. Use Africa/Maseru for staff-facing schedules and a reliable server-side release mechanism. Protect existing purchasers when unpublishing or archiving.
+- [ ] Make the persistent catalogue the source of truth for public film and VOD views, shared playback and future releases. Automatically expose eligible published films in their collections; hide empty collections and artificial placeholders, while allowing deliberately published genuine upcoming titles.
+- [ ] Add an accessible **VOD Manager** for published featured films and collections: create, rename, reorder, hide, preview and publish catalogue changes; add/remove/reorder films, with drag-and-drop where useful and keyboard-accessible move controls. Changing placement must not alter underlying film identity or access rights.
+- [ ] Integrate dynamically published films with server-authoritative M25/two-credit film access and M100/30-day Cultural Pass access, watchlists and shared playback. Verify paid-order idempotency, sessions and protected streaming; do not enable production sales until actual provider verification and protected media are ready.
+- [ ] Keep the interface simple and consistent with Oxsnow's black, silver, steel and restrained ember identity. Preserve Academy, Community, Events, hire, existing admin/account features, navigation and all unrelated work.
+
+### Verification and release requested by the user
+
+- [ ] On an **isolated test database and storage**, exercise a non-production test film end to end: draft; poster, teaser and full-film uploads; metadata; collection; publish; public appearance; featured change; collection ordering; teaser and protected playback; individual/pass entitlements; edit/unpublish; refresh/persistence. Verify staff authorization, ordinary-user denial, schedule execution, rollback and migration of existing records. Remove or isolate test content; never expose fictional test films on production.
+- [ ] Test upload interruption/retry, validation, scheduling across Africa/Maseru dates, concurrent access/credit consumption, unpublishing with existing customers, desktop/mobile, keyboard and reduced motion. Run migration checks, relevant automated tests and the production build; report which checks actually passed.
+- [ ] After verification, the user requests committing intended changes, pushing to the confirmed production branch, and deploying to Vercel automatically without an additional approval pause. First verify branch, deployment configuration, credentials, safe migration/rollback and that no secrets, unrelated work or large movie files are included. If a real blocker or unsafe deployment state remains, report it rather than claiming success.
+- [ ] Confirm the actual live website and authenticated administrative workflow where access permits; report URLs, commit, deployment, screenshots, verified features, costs/dependencies and unresolved limitations. Update this file from evidence.
+
 ## 2026-11-23 — Sony ZV-E10 hire redesign (in progress)
 
 - [x] Compared the live `/hire` page with the local repository. Both lacked the requested Sony ZV-E10 packages; the live page displayed the earlier demo inventory. Existing local catalogue edits concern image filenames and must be preserved.
@@ -60,10 +136,11 @@ This is an evidence-based snapshot, not a production-readiness claim. Check the 
 ## Partially implemented / external dependencies
 
 - [ ] **M-PESA:** complete Vodacom Lesotho's online checkout onboarding, obtain the approved API specifications and credentials, implement the provider TODOs in `src/lib/payments/mpesa.js`, and verify sandbox payment, status, callback and reconciliation before seeking go-live approval. Existing simulated payment behavior is not proof of real payment processing.
-- [ ] **EcoCash:** complete provider onboarding and implement and test the actual integration. The checkout can display the option, but it is not available for payment.
+- [x] **EcoCash (manual, verified):** films, Cultural Pass, hire and donations accept an EcoCash reference for merchant `129091`; staff verify it in Admin → Payments to Verify and the entitlement unlocks. See the 2026-11-29 and 2026-11-30 entries.
+- [ ] **EcoCash (automatic):** provider onboarding and API integration remain pending; the manual flow is the current fallback.
 - [ ] **Events:** current event actions lead to the contact form; no event-specific reservations, capacity tracking, ticket payment or booking confirmations were found. Decide on a booking backend and confirm actual event data before offering live availability.
 - [ ] **Films:** the static catalogue has `movie: null` entries. Confirm whether full films exist in an approved external source and verify the entitlement and streaming flow before claiming paid playback works.
-- [ ] **Donations:** the support panel states online donations are coming soon; it does not process payments.
+- [x] **Donations (manual EcoCash, verified):** the Support panel accepts an EcoCash reference and stores it as `awaiting_confirmation` for staff verification. Card and automatic M-Pesa donations remain unavailable.
 
 ## Verification and maintenance
 
