@@ -9,7 +9,8 @@
 - [x] Added a homepage **"Your day. Our lens."** commercial proof section with real published client names (no invented social proof), links to `/commercial` and `/contact`, and the existing marquee/turntable visual language. Corrected the stale "Online giving coming soon" text on the homepage.
 - [x] Fixed a pre-existing bug found during end-to-end testing: `saveEquipment()` generated an equipment `id` but never inserted it, so creating equipment failed with a NOT NULL error.
 - [x] Verification: `npm test` 26/26 (3 new hire-enquiry tests), `npm run build` passed, `npm run lint` 0 errors / 18 pre-existing `<img>` warnings. Local production-server HTML checks confirmed no "Photo pending", "Currently unavailable", "Stock not confirmed", "model to confirm", "Demo listing", "M600/day" or "M850/day" on `/hire`, and Sony ZV-E10 + Get buttons present. Founder create → public appearance → database cleanup of a temporary item all succeeded.
-- [ ] Not verified here: real WhatsApp delivery, real social conversion, desktop/mobile visual pass, and a real browser click-through of the audience questionnaire.
+- [x] The homepage coverage card now plays the studio's YouTube film (`pSSwIQzeTiw`) in an iframe when pressed, so plays register as YouTube views. The video ID and short link are in `site.coverageVideoId` / `site.coverageVideoUrl`; a real uploaded MP4 would not register a YouTube view.
+- [ ] Not verified here: real WhatsApp delivery, real social conversion, desktop/mobile visual pass, and a real browser click-through of the audience questionnaire or YouTube player.
 
 ## 2026-11-30 — Commercial & coverage showcase (implemented, deployed)
 

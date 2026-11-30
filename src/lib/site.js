@@ -8,6 +8,8 @@ export const site = {
   phone: "+266 6279 7598",
   location: "Maseru, Lesotho",
   logo: "/brand/oxsnow-logo.png",
+  coverageVideoId: "pSSwIQzeTiw",
+  coverageVideoUrl: "https://youtu.be/pSSwIQzeTiw",
 };
 
 // Official Oxsnow Studio profiles — swap the hrefs if the handles change.

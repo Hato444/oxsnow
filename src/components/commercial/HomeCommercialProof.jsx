@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Reveal from "@/components/Reveal";
+import YouTubeCoverage from "@/components/commercial/YouTubeCoverage";
+import { site } from "@/lib/site";
 
 export default function HomeCommercialProof() {
   const [items, setItems] = useState([]);
@@ -21,8 +23,6 @@ export default function HomeCommercialProof() {
   }, []);
 
   const clients = [...new Set(items.map((item) => item.client).filter(Boolean))];
-  const hero = items.find((item) => item.posterUrl) || items[0];
-  const image = hero?.posterUrl || "/gallery/IMG-20261014-WA0080.jpg";
 
   return (
     <section className="relative overflow-hidden border-y border-white/10 bg-[#0c0908]">
@@ -61,32 +61,20 @@ export default function HomeCommercialProof() {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="relative mx-auto max-w-[620px]">
-            <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-ink-3 shadow-[0_30px_90px_rgba(0,0,0,0.7)]">
-              <div
-                className="relative aspect-[4/3] bg-cover bg-center"
-                style={{ backgroundImage: `url("${image}")` }}
-                role="img"
-                aria-label={hero ? `Coverage work for ${hero.client || hero.title}` : "Oxsnow Studio coverage work"}
-              />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-              <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-end justify-between gap-3 sm:inset-x-7 sm:bottom-7">
-                <div>
-                  <p className="text-[0.6rem] font-bold uppercase tracking-[0.26em] text-white">
-                    Oxsnow Studio <span className="text-ember">/</span> Coverage
-                  </p>
-                  <p className="mt-2 text-sm text-silver-2">
-                    {hero ? hero.title : "The coverage reel is being cut"}
-                  </p>
-                </div>
-                <Link
-                  href="/commercial"
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ember/60 bg-ember/15 text-ember transition-colors hover:bg-ember/25"
-                  aria-label="Play the coverage reel"
-                >
-                  <span aria-hidden="true" className="ml-0.5 h-0 w-0 border-y-[7px] border-l-[11px] border-y-transparent border-l-ember" />
-                </Link>
-              </div>
+          <div className="relative mx-auto max-w-[680px]">
+            <YouTubeCoverage />
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs leading-relaxed text-ash">
+                Press play — every view counts on our YouTube channel.
+              </p>
+              <a
+                href={site.coverageVideoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold uppercase tracking-[0.16em] text-silver-2 transition-colors hover:text-ember"
+              >
+                Open on YouTube ↗
+              </a>
             </div>
           </div>
         </Reveal>
