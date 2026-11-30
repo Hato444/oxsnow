@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SONY_PACKAGES } from "@/lib/hire/sony-packages.mjs";
+import GetEquipment from "./GetEquipment";
 
 function CameraTurntable() {
   const stage = useRef(null);
@@ -54,7 +55,7 @@ export default function SonyShowcase({ compact = false }) {
         <h2 className="mt-6 max-w-xl text-4xl font-black leading-[1.04] tracking-tight text-metal sm:text-6xl">Your vision.<br />Our gear.</h2>
         <p className="mt-6 text-lg font-semibold text-white">Sony ZV-E10</p>
         <p className="mt-3 max-w-md text-base leading-relaxed text-silver-2">Professional filmmaking equipment, available for your next production.</p>
-        <div className="mt-8 max-w-sm border-y border-white/10 py-4 text-sm text-silver-2"><div className="flex justify-between gap-4 py-2"><span>Camera body</span><span className="font-bold text-white">M600/day</span></div><div className="flex justify-between gap-4 py-2"><span>Ready-to-shoot package</span><span className="font-bold text-white">M850/day</span></div></div>
+        <div className="mt-8 max-w-sm border-y border-white/10 py-4 text-sm text-silver-2"><div className="flex justify-between gap-4 py-2"><span>Camera body</span><span className="font-bold text-white">Enquire for rate</span></div><div className="flex justify-between gap-4 py-2"><span>Ready-to-shoot package</span><span className="font-bold text-white">Enquire for rate</span></div></div>
         <Link href="/hire" className="btn btn-primary mt-8">Explore Equipment <span aria-hidden="true">→</span></Link>
         <p className="mt-5 max-w-md text-xs leading-relaxed text-ash">Availability and deposit are confirmed by the studio. The image shows a lens; package contents vary.</p>
       </div>
@@ -72,7 +73,7 @@ export default function SonyShowcase({ compact = false }) {
         <h2 className="mt-3 text-3xl font-black tracking-tight text-metal sm:text-4xl">Sony ZV-E10</h2>
         <p className="mt-4 text-sm leading-relaxed text-silver-2">Two ways to shoot. Choose your package and send the studio your dates.</p>
         <div className="mt-6 space-y-3">
-          {SONY_PACKAGES.map((item) => <div key={item.id} className="rounded-xl border border-white/10 bg-white/[0.025] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-metal">{item.name.replace("Sony ZV-E10 ", "")}</h3><span className="font-bold text-ember">M{item.dailyRateMinor / 100}/day</span></div><p className="mt-2 text-xs leading-relaxed text-steel">{item.accessories.join(" · ")}</p><Link href={`/hire/${item.slug}`} className="mt-3 inline-block text-xs font-bold uppercase tracking-[0.12em] text-silver-2 hover:text-ember">Request this package →</Link></div>)}
+          {SONY_PACKAGES.map((item) => <div key={item.id} className="rounded-xl border border-white/10 bg-white/[0.025] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold text-metal">{item.name.replace("Sony ZV-E10 ", "")}</h3><span className="text-[0.65rem] font-bold uppercase tracking-[0.12em] text-ember">Enquire for rate</span></div><p className="mt-2 text-xs leading-relaxed text-steel">{item.accessories.join(" · ")}</p><div className="mt-3 flex flex-wrap items-center gap-3"><Link href={`/hire/${item.slug}`} className="text-xs font-bold uppercase tracking-[0.12em] text-silver-2 hover:text-ember">View details →</Link><GetEquipment item={item} /></div></div>)}
         </div>
         <p className="mt-4 text-xs leading-relaxed text-ash">Availability, deposit and rig details are confirmed by the studio. Image shows camera with lens; package contents differ.</p>
       </div>

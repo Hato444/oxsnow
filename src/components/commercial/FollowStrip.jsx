@@ -8,6 +8,10 @@ import { SocialIcon, SOCIAL_GLOW } from "@/components/social/SocialIcons";
 export default function FollowStrip({ compact = false, animate = false }) {
   const reduced = useReducedMotion();
   const reveal = animate && !reduced;
+  const order = ["Facebook", "Instagram", "YouTube", "TikTok"];
+  const ordered = [...socials].sort(
+    (a, b) => order.indexOf(a.label) - order.indexOf(b.label)
+  );
 
   return (
     <div
@@ -15,7 +19,7 @@ export default function FollowStrip({ compact = false, animate = false }) {
         compact ? "grid-cols-2 sm:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-4"
       }`}
     >
-      {socials.map((social, index) => (
+      {ordered.map((social, index) => (
         <motion.a
           key={social.label}
           href={social.href}

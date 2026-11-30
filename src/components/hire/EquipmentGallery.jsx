@@ -122,14 +122,19 @@ export default function EquipmentGallery({ name, images = [], variant = "card" }
           variant === "detail" ? "aspect-[3/2] rounded-xl border" : "aspect-[4/3]"
         }`}
       >
-        <div className="px-6 text-center">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-80"
+          style={{
+            background:
+              "radial-gradient(110% 85% at 15% 0%, rgba(255,69,0,0.16), transparent 58%), radial-gradient(90% 80% at 100% 110%, rgba(192,192,192,0.10), transparent 60%)",
+          }}
+        />
+        <div className="relative px-6 text-center">
           <p className="text-[0.6rem] font-bold uppercase tracking-[0.24em] text-ember">
-            Photo pending
+            Oxsnow Studio / Equipment
           </p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-steel">
-            {name} is listed as model to confirm. A standalone product photo will be added once the
-            exact model is verified.
-          </p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-silver-2">{name}</p>
         </div>
       </div>
     );

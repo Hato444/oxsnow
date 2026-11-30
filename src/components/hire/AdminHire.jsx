@@ -28,6 +28,7 @@ const EMPTY_EQUIPMENT = {
   ownership: "oxsnow",
   isDemo: true,
   active: true,
+  publicListed: false,
   imagesText: "",
   specsText: "",
   accessoriesText: "",
@@ -152,6 +153,7 @@ export default function AdminHire() {
       ownership: item.ownership,
       isDemo: item.isDemo,
       active: item.active,
+      publicListed: item.publicListed,
       imagesText: item.images.join("\n"),
       specsText: item.specs.map((s) => `${s.label}: ${s.value}`).join("\n"),
       accessoriesText: item.accessories.join("\n"),
@@ -193,6 +195,7 @@ export default function AdminHire() {
           ownership: equipmentForm.ownership,
           isDemo: equipmentForm.isDemo,
           active: equipmentForm.active,
+          publicListed: equipmentForm.publicListed,
           specs,
           images,
           accessories,
@@ -993,6 +996,14 @@ export default function AdminHire() {
                   onChange={(e) => setEquipmentForm((f) => ({ ...f, isDemo: e.target.checked }))}
                 />
                 Demo item
+              </label>
+              <label className="flex items-center gap-2 text-[0.75rem] text-ember">
+                <input
+                  type="checkbox"
+                  checked={equipmentForm.publicListed}
+                  onChange={(e) => setEquipmentForm((f) => ({ ...f, publicListed: e.target.checked }))}
+                />
+                List publicly for rent (confirmed item)
               </label>
               <label className="cursor-pointer rounded-full border border-white/12 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-steel hover:border-ember hover:text-ember">
                 Upload image

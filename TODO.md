@@ -1,5 +1,16 @@
 # Oxsnow Studio — project status and next actions
 
+## 2026-11-30 — Hire clean-up, Get flow and homepage coverage proof
+
+- [x] Public `/hire` and equipment detail pages now show only confirmed, publicly listed items. Added `hire_equipment.public_listed` (migration + seed schema), an **Admin → Hire → Equipment → "List publicly for rent (confirmed item)"** checkbox, and filters in `listEquipment`, `getEquipmentBySlug` and `getRelatedEquipment`. The demo/"model to confirm" catalogue rows remain in the database for history but are no longer exposed; the two Sony ZV-E10 packages are the only public items right now.
+- [x] Removed public price displays from equipment cards, Sony showcase, detail page and related cards. Rates/deposits still exist in the database, admin totals, quotes and the existing EcoCash booking/payment flow.
+- [x] Added **Get** buttons built from `src/lib/hire/enquiry.mjs`: a short audience choice (Student / Independent creator / Working professional / Production house or brand), optional note, and a prefilled "I want [item]. How much is it for a day?" message. Buttons open WhatsApp (`wa.me` using `site.phone`) or a `mailto:` to the studio, with copy-message and Facebook/Instagram/YouTube/TikTok fallbacks. "Independent creator" is the respectful label for street-smart/self-taught filmmakers.
+- [x] Added a WhatsApp icon, and the commercial follow strips now use priority order Facebook → Instagram → YouTube → TikTok.
+- [x] Added a homepage **"Your day. Our lens."** commercial proof section with real published client names (no invented social proof), links to `/commercial` and `/contact`, and the existing marquee/turntable visual language. Corrected the stale "Online giving coming soon" text on the homepage.
+- [x] Fixed a pre-existing bug found during end-to-end testing: `saveEquipment()` generated an equipment `id` but never inserted it, so creating equipment failed with a NOT NULL error.
+- [x] Verification: `npm test` 26/26 (3 new hire-enquiry tests), `npm run build` passed, `npm run lint` 0 errors / 18 pre-existing `<img>` warnings. Local production-server HTML checks confirmed no "Photo pending", "Currently unavailable", "Stock not confirmed", "model to confirm", "Demo listing", "M600/day" or "M850/day" on `/hire`, and Sony ZV-E10 + Get buttons present. Founder create → public appearance → database cleanup of a temporary item all succeeded.
+- [ ] Not verified here: real WhatsApp delivery, real social conversion, desktop/mobile visual pass, and a real browser click-through of the audience questionnaire.
+
 ## 2026-11-30 — Commercial & coverage showcase (implemented, deployed)
 
 - [x] Added a public `/commercial` reel that mirrors the Films page: `FilmsGrid` now accepts custom filters, a custom open handler, a custom CTA label and optional watchlist/unoptimised images; the films page is unchanged in behaviour.

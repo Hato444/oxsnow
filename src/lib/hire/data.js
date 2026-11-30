@@ -57,6 +57,7 @@ export function mapEquipment(row) {
     isDemo: Boolean(row.is_demo),
     active: Boolean(row.active),
     archived: Boolean(row.archived),
+    publicListed: Boolean(row.public_listed),
     createdAt: Number(row.created_at) || 0,
     updatedAt: Number(row.updated_at) || 0,
   };
@@ -170,7 +171,7 @@ export class HireError extends Error {
 
 export async function listEquipment({ category = "", q = "", includeInactive = false } = {}) {
   await ensureSchema();
-  const clauses = ["archived = FALSE"];
+  const clauses = ["archived = FALSE", "public_listed = TRUE"];
   const params = [];
   if (!includeInactive) clauses.push("active = TRUE");
   if (category) {
@@ -205,7 +206,7 @@ export async function getEquipmentBySlug(slug) {
   if (packageItem) return sonyPackageItem(packageItem);
   await ensureSchema();
   const { rows } = await query(
-    "SELECT * FROM hire_equipment WHERE slug = $1 AND archived = FALSE LIMIT 1",
+    "SELECT * FROM hire_equipment WHERE slug = $1 AND archived = FALSE AND active = TRUE AND public_listed = TRUE LIMIT 1",
     [slug]
   );
   return rows[0] ? mapEquipment(rows[0]) : null;
@@ -220,9 +221,10 @@ export async function getEquipmentById(id) {
 export async function getRelatedEquipment(category, excludeId) {
   await ensureSchema();
   const { rows } = await query(
-    `SELECT * FROM hire_equipment
-     WHERE category = $1 AND id <> $2 AND archived = FALSE AND active = TRUE
-     ORDER BY name ASC LIMIT 4`,
+     `SELECT * FROM hire_equipment
+      WHERE category = $1 AND id <> $2 AND archived = FALSE AND active = TRUE
+        AND public_listed = TRUE
+      ORDER BY name ASC LIMIT 4`,
     [category, excludeId]
   );
   return rows.map(mapEquipment);
@@ -790,6 +792,7 @@ export async function saveEquipment(payload, actor) {
     ownership,
     payload?.isDemo !== false,
     payload?.active !== false,
+    payload?.publicListed === true,
     now,
   ];
 
@@ -799,8 +802,8 @@ export async function saveEquipment(payload, actor) {
         `UPDATE hire_equipment SET
            slug=$1, name=$2, category=$3, description=$4, specs=$5, images=$6,
            accessories=$7, daily_rate_minor=$8, deposit_minor=$9, quantity_total=$10,
-           ownership=$11, is_demo=$12, active=$13, updated_at=$14
-         WHERE id=$15 RETURNING *`,
+           ownership=$11, is_demo=$12, active=$13, public_listed=$14, updated_at=$15
+          WHERE id=$16 RETURNING *`,
         [...values, payload.id]
       );
       if (rows.length === 0) throw new HireError("Equipment not found.", 404);
@@ -810,12 +813,12 @@ export async function saveEquipment(payload, actor) {
     const id = `eq_${crypto.randomBytes(8).toString("hex")}`;
     const { rows } = await query(
       `INSERT INTO hire_equipment
-        (slug, name, category, description, specs, images, accessories,
+        (id, slug, name, category, description, specs, images, accessories,
          daily_rate_minor, deposit_minor, quantity_total, ownership, is_demo, active,
-         archived, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,FALSE,$14,$14)
+         public_listed, archived, created_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,FALSE,$16,$16)
        RETURNING *`,
-      values
+      [id, ...values]
     );
     await audit("equipment", id, "created", name, actor);
     return mapEquipment(rows[0]);

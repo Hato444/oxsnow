@@ -6,6 +6,7 @@ import SupportPanel from "@/components/SupportPanel";
 import ValueIcon from "@/components/ValueIcon";
 import CulturalPass from "@/components/CulturalPass";
 import SonyShowcase from "@/components/hire/SonyShowcase";
+import HomeCommercialProof from "@/components/commercial/HomeCommercialProof";
 import { films, pillars, site, stats, values } from "@/lib/site";
 
 export default function Home() {
@@ -198,6 +199,8 @@ export default function Home() {
         <div className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-24"><SonyShowcase compact /></div>
       </section>
 
+      <HomeCommercialProof />
+
       {/* ============================ VALUES ============================ */}
       <section className="border-t border-white/10 bg-ink-2/30">
         <div className="mx-auto w-full max-w-7xl px-5 py-24 sm:px-8">
@@ -233,7 +236,7 @@ export default function Home() {
               <p className="eyebrow flex items-center gap-3"><span className="rule-fire" /> Support Oxsnow</p>
               <h2 className="mt-7 max-w-2xl text-4xl font-black leading-[1.02] tracking-tight text-metal sm:text-6xl xl:text-7xl">Keep the stories <span className="text-fire">alive.</span></h2>
               <p className="mt-6 max-w-lg text-base leading-relaxed text-silver-2">Every story begins with someone who believes in it. Stand with the filmmakers preserving our heritage and bringing Basotho stories to the world.</p>
-              <div className="mt-9 flex flex-wrap items-center gap-5"><SupportPanel /><span className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-ash">Online giving coming soon</span></div>
+              <div className="mt-9 flex flex-wrap items-center gap-5"><SupportPanel /><span className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-ash">Manual EcoCash donations · verified by the studio</span></div>
               <div className="mt-12 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 sm:gap-6">
                 {["Our culture", "Our filmmakers", "Our future"].map((label, i) => <div key={label}><span className="text-[0.6rem] font-semibold tracking-[0.22em] text-ember">0{i + 1}</span><p className="mt-2 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-silver-2 sm:text-xs sm:tracking-[0.16em]">{label}</p></div>)}
               </div>

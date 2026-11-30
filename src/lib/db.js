@@ -205,6 +205,7 @@ CREATE TABLE IF NOT EXISTS hire_equipment (
   is_demo BOOLEAN NOT NULL DEFAULT TRUE,
   active BOOLEAN NOT NULL DEFAULT TRUE,
   archived BOOLEAN NOT NULL DEFAULT FALSE,
+  public_listed BOOLEAN NOT NULL DEFAULT FALSE,
   created_at BIGINT NOT NULL,
   updated_at BIGINT NOT NULL
 );
@@ -497,6 +498,9 @@ async function doEnsureSchema() {
   // existing deployments predate the feed-target column — add it idempotently
   await query(
     "ALTER TABLE posts ADD COLUMN IF NOT EXISTS target TEXT NOT NULL DEFAULT 'community'"
+  );
+  await query(
+    "ALTER TABLE hire_equipment ADD COLUMN IF NOT EXISTS public_listed BOOLEAN NOT NULL DEFAULT FALSE"
   );
 
   const { rows } = await query("SELECT value FROM meta WHERE key = 'seeded'");
