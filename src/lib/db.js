@@ -312,6 +312,25 @@ CREATE TABLE IF NOT EXISTS hire_audit (
   created_at BIGINT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS commercial_items (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  client TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'Coverage',
+  description TEXT NOT NULL DEFAULT '',
+  year INTEGER NOT NULL DEFAULT 0,
+  runtime TEXT NOT NULL DEFAULT '',
+  poster_url TEXT NOT NULL DEFAULT '',
+  video_url TEXT NOT NULL DEFAULT '',
+  published BOOLEAN NOT NULL DEFAULT FALSE,
+  featured BOOLEAN NOT NULL DEFAULT FALSE,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_commercial_public ON commercial_items(published, featured, sort_order);
+
 CREATE INDEX IF NOT EXISTS idx_hire_equipment_category ON hire_equipment(category);
 CREATE INDEX IF NOT EXISTS idx_hire_bookings_customer ON hire_bookings(customer_id);
 CREATE INDEX IF NOT EXISTS idx_hire_bookings_status ON hire_bookings(status);

@@ -24,6 +24,7 @@ const demoTrailer =
 export const nav = [
   { label: "Home", href: "/" },
   { label: "Films", href: "/films" },
+  { label: "Commercial", href: "/commercial" },
   { label: "VOD", href: "/vod" },
   { label: "Events", href: "/events" },
   { label: "Equipment Hire", href: "/hire" },

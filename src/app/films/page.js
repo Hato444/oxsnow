@@ -1,3 +1,4 @@
+import Link from "next/link";
 import FilmsGrid from "@/components/FilmsGrid";
 import Reveal from "@/components/Reveal";
 import { films } from "@/lib/site";
@@ -23,6 +24,12 @@ export default function FilmsPage() {
           Current and upcoming feature films, documentaries and archival works —
           each one rooted in authentic Basotho heritage and shot for the world.
         </p>
+        <Link
+          href="/commercial"
+          className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-ember transition-colors hover:text-glow"
+        >
+          See the free commercial & coverage reel →
+        </Link>
       </Reveal>
 
       <div className="mt-14">

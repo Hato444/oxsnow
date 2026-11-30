@@ -1,5 +1,16 @@
 # Oxsnow Studio — project status and next actions
 
+## 2026-11-30 — Commercial & coverage showcase (implemented, deployed)
+
+- [x] Added a public `/commercial` reel that mirrors the Films page: `FilmsGrid` now accepts custom filters, a custom open handler, a custom CTA label and optional watchlist/unoptimised images; the films page is unchanged in behaviour.
+- [x] Added a founder-only **Admin → Commercial** tab with create, edit, publish/unpublish, feature, reorder, delete and preview controls. Data lives in the new `commercial_items` table (no fictional seed content).
+- [x] Added `GET /api/commercial` (public, published only) and `GET/POST /api/admin/commercial` (founder auth + origin check).
+- [x] Free playback: the coverage video plays in a dedicated modal without any VOD entitlement or customer login. After the video ends, an animated follow panel offers TikTok, Instagram, Facebook and YouTube; the same links sit under the video and in a bottom-of-page follow block. An "Need coverage like this? Talk to us" link points to `/contact`.
+- [x] Discoverability: `Commercial` added to nav and footer Explore, plus a link from the Films hero.
+- [x] Verification: `npm test` 23/23 (3 new commercial tests), `npm run build` passed (50 pages), `npm run lint` 0 errors / 18 pre-existing `<img>` warnings. Local production server smoke test: `/commercial` 200, `/api/commercial` 200 with empty list, `/api/admin/commercial` 401 unauthenticated, founder create → publish → public appearance → delete all succeeded; the temporary test item was removed.
+- [x] Deployed `dpl_5LKDUShsATFdgfUJB4eQvuyPYMzP` to https://oxsnow.vercel.app (build passed on Vercel).
+- [ ] Not verified here: visual browser pass at desktop/mobile, a real uploaded coverage video, and actual social conversion from a live visitor.
+
 ## 2026-11-30 — Verification pass and follow-up
 
 Verified locally this session:

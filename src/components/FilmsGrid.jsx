@@ -8,9 +8,21 @@ import { useWatch } from "@/components/watch/WatchProvider";
 import WatchlistButton from "@/components/watch/WatchlistButton";
 import HoverVideo from "@/components/HoverVideo";
 
-export default function FilmsGrid({ films }) {
+export default function FilmsGrid({
+  films,
+  filters = filmFilters,
+  onOpen,
+  ctaLabel = "Watch Trailer →",
+  showWatchlist = true,
+  unoptimizedImages = false,
+}) {
   const [filter, setFilter] = useState("All");
   const { open } = useWatch();
+
+  const handleOpen = (film) => {
+    if (onOpen) onOpen(film);
+    else open(modalItem(film));
+  };
 
   const modalItem = (f) => ({
     title: f.title,
@@ -34,7 +46,7 @@ export default function FilmsGrid({ films }) {
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        {filmFilters.map((f) => {
+        {filters.map((f) => {
           const active = filter === f;
           return (
             <button
@@ -65,11 +77,11 @@ export default function FilmsGrid({ films }) {
               transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               role="button"
               tabIndex={0}
-              onClick={() => open(modalItem(f))}
+              onClick={() => handleOpen(f)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  open(modalItem(f));
+                  handleOpen(f);
                 }
               }}
               className="card group flex cursor-pointer flex-col overflow-hidden"
@@ -86,6 +98,7 @@ export default function FilmsGrid({ films }) {
                     src={f.cover}
                     alt={f.title}
                     fill
+                    unoptimized={unoptimizedImages}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
@@ -105,10 +118,12 @@ export default function FilmsGrid({ films }) {
                 <span className="absolute left-4 top-4 z-10 text-[0.6rem] uppercase tracking-[0.2em] text-ash">
                   {f.year}
                 </span>
-                <WatchlistButton
-                  item={modalItem(f)}
-                  className="absolute right-4 top-4 z-20"
-                />
+                {showWatchlist && (
+                  <WatchlistButton
+                    item={modalItem(f)}
+                    className="absolute right-4 top-4 z-20"
+                  />
+                )}
               </div>
 
               <div className="flex flex-1 flex-col p-5">
@@ -126,7 +141,7 @@ export default function FilmsGrid({ films }) {
                     {f.runtime}
                   </span>
                   <span className="text-xs font-semibold uppercase tracking-[0.18em] text-silver-2 transition-colors group-hover:text-ember">
-                    Watch Trailer →
+                    {ctaLabel}
                   </span>
                 </div>
               </div>

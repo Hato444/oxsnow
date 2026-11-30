@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import AdminHire from "@/components/hire/AdminHire";
 import AdminFilms from "@/components/AdminFilms";
+import AdminCommercial from "@/components/AdminCommercial";
 import AdminPushToggle from "@/components/admin/AdminPushToggle";
 
 function timeLabel(ts) {
@@ -224,6 +225,7 @@ export default function AdminPage() {
     { id: "services", label: `Project briefs (${data?.serviceEnquiries?.length || 0})` },
     { id: "hire", label: "Equipment Hire" },
     { id: "films", label: "Film Drafts" },
+    { id: "commercial", label: "Commercial" },
     { id: "newsletter", label: `Newsletter (${data?.newsletter?.length || 0})` },
     { id: "audit", label: "Audit" },
   ];
@@ -659,6 +661,7 @@ export default function AdminPage() {
 
           {tab === "hire" && <AdminHire />}
           {tab === "films" && <AdminFilms />}
+          {tab === "commercial" && <AdminCommercial />}
 
           {tab === "newsletter" && (
             <div className="card p-6">
