@@ -5,6 +5,7 @@ import WatchTrigger from "@/components/watch/WatchTrigger";
 import WatchlistButton from "@/components/watch/WatchlistButton";
 import PassCheckout from "@/components/watch/PassCheckout";
 import HoverVideo from "@/components/HoverVideo";
+import { FILM_PRICE_LABEL, PASS_PRICE_LABEL } from "@/lib/vod/pricing";
 import { vodRows } from "@/lib/site";
 
 export const metadata = {
@@ -17,7 +18,7 @@ export const instant = false;
 const plans = [
   {
     name: "TVOD — Rent",
-    price: "M25",
+    price: FILM_PRICE_LABEL,
     unit: "/ title",
     highlight: false,
     perks: ["Two viewing credits per film", "No subscription required"],
@@ -25,7 +26,7 @@ const plans = [
   },
   {
     name: "Cultural Pass",
-    price: "M100",
+    price: PASS_PRICE_LABEL,
     unit: "/ 30 days",
     highlight: true,
     perks: [

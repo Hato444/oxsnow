@@ -10,6 +10,7 @@ import {
   queryTransaction,
   isSimRef,
 } from "@/lib/payments/mpesa";
+import { PASS_PRICE } from "@/lib/vod/rules";
 import { CULTURAL_PASS_ID, streamUrlFor } from "@/lib/payments/catalog";
 import {
   DONATION_ID,
@@ -22,7 +23,6 @@ import { sendAdminPush } from "@/lib/push";
 
 const ORDER_TTL_MS = 15 * 60 * 1000;
 const MANUAL_ORDER_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const PASS_PRICE_MINOR = 10000; // M100.00 Cultural Pass (30 days)
 const DONATION_MIN_MINOR = 100;
 const DONATION_MAX_MINOR = 10000000; // M100,000.00 sanity cap
 // M-Pesa stays closed until the provider API is verified. Manual EcoCash is
@@ -191,7 +191,7 @@ export async function POST(request) {
         { status: 400 }
       );
     }
-    amountMinor = movie.isPass ? PASS_PRICE_MINOR : PRICE_MINOR;
+    amountMinor = movie.isPass ? PASS_PRICE : PRICE_MINOR;
   }
 
   if (method === "ecocash") {

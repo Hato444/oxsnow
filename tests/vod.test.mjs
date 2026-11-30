@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { newDb } from "pg-mem";
-import { PASS_ID, PASS_DURATION, simulatorAllowed } from "../src/lib/vod/rules.mjs";
+import { PASS_ID, PASS_DURATION, FILM_PRICE, PASS_PRICE, simulatorAllowed } from "../src/lib/vod/rules.mjs";
+import { FILM_PRICE_LABEL, PASS_PRICE_LABEL, FILM_PRICE_INPUT, PASS_PRICE_INPUT } from "../src/lib/vod/pricing.js";
 
 process.env.NODE_ENV = "test";
 const vod = await import("../src/lib/vod/data.js");
@@ -17,6 +18,15 @@ memory.public.none(`
 const { Pool } = memory.adapters.createPg();
 const pool = new Pool();
 vod.useTestDatabase(pool);
+
+test("standard prices are M9.99 per film and M99.99 for the Cultural Pass", () => {
+  assert.equal(FILM_PRICE, 999);
+  assert.equal(PASS_PRICE, 9999);
+  assert.equal(FILM_PRICE_LABEL, "M9.99");
+  assert.equal(PASS_PRICE_LABEL, "M99.99");
+  assert.equal(FILM_PRICE_INPUT, "9.99");
+  assert.equal(PASS_PRICE_INPUT, "99.99");
+});
 
 test("development simulator requires an explicit isolated loopback database and cannot run in production", () => {
   const env = { NODE_ENV: "development", VOD_SIMULATE: "1", POSTGRES_URL: "postgres://localhost/test", VOD_TEST_DATABASE_URL: "postgres://localhost/test" };

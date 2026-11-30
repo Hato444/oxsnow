@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { FILM_PRICE_LABEL, PASS_PRICE_LABEL } from "@/lib/vod/pricing";
 
 export default function CulturalPass({ films }) {
   const [selected, setSelected] = useState(0);
@@ -23,7 +24,7 @@ export default function CulturalPass({ films }) {
       <div className="relative">
         <p className="eyebrow">The Cultural Pass</p>
         <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-black tracking-tight text-metal sm:text-5xl">Stream the stories that built a nation.</h2>
-        <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-silver-2">Two film viewings for M25, or 30 days of unlimited viewing of published VOD films with the M100 Cultural Pass.</p>
+        <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-silver-2">Two film viewings for {FILM_PRICE_LABEL}, or 30 days of unlimited viewing of published VOD films with the {PASS_PRICE_LABEL} Cultural Pass.</p>
         <div className="mt-9 flex flex-wrap justify-center gap-4">
           <Link href="/vod" className="btn btn-primary cultural-pass-sweep hover:transform-none">Enter VOD</Link>
           <Link href="/contact" className="btn btn-ghost transition-colors duration-200 hover:transform-none hover:border-ember hover:text-ember motion-reduce:transition-none">Partner With Us <span aria-hidden="true">→</span></Link>

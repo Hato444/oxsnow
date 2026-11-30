@@ -7,6 +7,11 @@ import { Film, Ticket } from "lucide-react";
 import EcoCashInstructions from "@/components/payments/EcoCashInstructions";
 import ReportedBanner from "@/components/payments/ReportedBanner";
 import { isValidEcocashReference } from "@/lib/payments/ecocash";
+import {
+  FILM_PRICE_INPUT,
+  FILM_PRICE_LABEL_LONG,
+  PASS_PRICE_INPUT,
+} from "@/lib/vod/pricing";
 
 const BUYER_KEY = "oxsnow-buyer-uid";
 
@@ -60,7 +65,7 @@ export default function PaymentPanel({
   onClose,
   onUnlocked,
   movieId = null,
-  priceLabel = "M 25.00 LSL",
+  priceLabel = FILM_PRICE_LABEL_LONG,
   passMode = false,
 }) {
   const reduced = useReducedMotion();
@@ -502,7 +507,7 @@ export default function PaymentPanel({
                           step="0.01"
                           value={amountPaid}
                           onChange={(e) => setAmountPaid(e.target.value)}
-                          placeholder={passMode ? "100.00" : "25.00"}
+                          placeholder={passMode ? PASS_PRICE_INPUT : FILM_PRICE_INPUT}
                           disabled={pending || reported}
                           className="mt-2 h-11 w-full rounded-full border border-white/15 bg-black/40 px-4 text-sm text-silver outline-none placeholder:text-ash focus:border-ember disabled:opacity-50"
                         />

@@ -1,6 +1,6 @@
 export const PASS_ID = "__cultural_pass__";
-export const FILM_PRICE = 2500;
-export const PASS_PRICE = 10000;
+export const FILM_PRICE = 999;
+export const PASS_PRICE = 9999;
 export const PASS_DURATION = 30 * 86400000;
 export const SESSION_DURATION = 24 * 3600000;
 export const PENDING_DURATION = 15 * 60000;

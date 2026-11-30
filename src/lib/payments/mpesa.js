@@ -9,8 +9,10 @@
 // the full order → authorisation → verification → entitlement flow can be
 // exercised locally. It can never run in production.
 
+import { FILM_PRICE } from "../vod/rules.mjs";
+
 export const CURRENCY = "LSL";
-export const PRICE_MINOR = 2500; // 25.00 LSL in tambala — server-side price only
+export const PRICE_MINOR = FILM_PRICE;
 
 export function providerConfigured() {
   return Boolean(process.env.MPESA_BASE_URL && process.env.MPESA_SHORTCODE);

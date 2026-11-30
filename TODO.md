@@ -1,5 +1,11 @@
 # Oxsnow Studio — project status and next actions
 
+## 2026-11-30 — Standard VOD prices
+
+- [x] Standard film rent is now **M9.99** and the 30-day Cultural Pass is **M99.99**. Single source of truth: `FILM_PRICE = 999` / `PASS_PRICE = 9999` in `src/lib/vod/rules.mjs`, reused by the payment API and M-Pesa adapter; labels come from `src/lib/vod/pricing.js`.
+- [x] Updated every displayed price on the VOD storefront, the checkout panels, the Cultural Pass panel on the homepage and the admin quantity error text. No pending EcoCash orders existed at the old prices, so no legacy price handling was needed.
+- [ ] Event ticket prices in `src/lib/site.js` were left unchanged — they are not VOD prices.
+
 ## 2026-11-30 — Hire clean-up, Get flow and homepage coverage proof
 
 - [x] Public `/hire` and equipment detail pages now show only confirmed, publicly listed items. Added `hire_equipment.public_listed` (migration + seed schema), an **Admin → Hire → Equipment → "List publicly for rent (confirmed item)"** checkbox, and filters in `listEquipment`, `getEquipmentBySlug` and `getRelatedEquipment`. The demo/"model to confirm" catalogue rows remain in the database for history but are no longer exposed; the two Sony ZV-E10 packages are the only public items right now.
@@ -90,7 +96,7 @@ Tomorrow (status updated 2026-11-30):
 - [ ] Implement draft, uploading/processing, ready, scheduled, published, unpublished and archived lifecycle states. Enforce readiness for paid playback; allow explicitly labelled teaser-only upcoming films. Use Africa/Maseru for staff-facing schedules and a reliable server-side release mechanism. Protect existing purchasers when unpublishing or archiving.
 - [ ] Make the persistent catalogue the source of truth for public film and VOD views, shared playback and future releases. Automatically expose eligible published films in their collections; hide empty collections and artificial placeholders, while allowing deliberately published genuine upcoming titles.
 - [ ] Add an accessible **VOD Manager** for published featured films and collections: create, rename, reorder, hide, preview and publish catalogue changes; add/remove/reorder films, with drag-and-drop where useful and keyboard-accessible move controls. Changing placement must not alter underlying film identity or access rights.
-- [ ] Integrate dynamically published films with server-authoritative M25/two-credit film access and M100/30-day Cultural Pass access, watchlists and shared playback. Verify paid-order idempotency, sessions and protected streaming; do not enable production sales until actual provider verification and protected media are ready.
+- [ ] Integrate dynamically published films with server-authoritative M9.99/two-credit film access and M99.99/30-day Cultural Pass access, watchlists and shared playback. Verify paid-order idempotency, sessions and protected streaming; do not enable production sales until actual provider verification and protected media are ready.
 - [ ] Keep the interface simple and consistent with Oxsnow's black, silver, steel and restrained ember identity. Preserve Academy, Community, Events, hire, existing admin/account features, navigation and all unrelated work.
 
 ### Verification and release requested by the user
