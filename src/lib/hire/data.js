@@ -623,7 +623,7 @@ const SETTINGS_FALLBACK = {
     bank_transfer: "Draft — bank details to be supplied by Oxsnow Studio.",
     mpesa: "Draft — M-Pesa business number to be supplied by Oxsnow Studio.",
     ecocash:
-      "EcoCash merchant 129091 — dial *200#, choose Pay Merchant, enter 129091, enter the exact amount, then your PIN. Keep the SMS and report the reference on your booking.",
+      "EcoCash merchant 129091 — dial *100#, choose Pay Merchant, enter 129091, enter the exact amount, then your PIN. Keep the SMS and report the reference on your booking.",
   },
   terms: {
     status: "draft",

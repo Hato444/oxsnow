@@ -16,6 +16,7 @@ Fixed this session:
 
 - [x] Hire payment instructions: the saved `hire_settings.payment_instructions` row was still `status: draft` with "Draft — EcoCash number to be supplied by Oxsnow Studio." It is now the approved merchant `129091` instructions, with an audit row written. `src/lib/db.js` seed updated so fresh databases match. Verified before/after in the live database.
 - [x] Added the missing public `NEXT_PUBLIC_ECOCASH_MERCHANT_CODE=129091` to local `.env.local` (gitignored).
+- [x] Corrected the EcoCash USSD dial code from `*200#` to `*100#` everywhere: `src/lib/payments/ecocash.js` (drives all customer payment panels), `src/lib/db.js` and `src/lib/hire/data.js` (hire settings), the EcoCash test, and the saved live `hire_settings` row.
 - [x] Corrected the stale EcoCash and donations notes below.
 
 Vercel configuration and deployment:

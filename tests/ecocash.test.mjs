@@ -11,7 +11,7 @@ test("manual EcoCash uses the studio merchant code and clear steps", () => {
   assert.equal(ECOCASH_MERCHANT_CODE, "129091");
   const steps = ecocashSteps();
   assert.equal(steps.length, 6);
-  assert.equal(steps[0], "Dial *200#");
+  assert.equal(steps[0], "Dial *100#");
   assert.ok(steps.some((step) => step.includes("129091")));
 });
 

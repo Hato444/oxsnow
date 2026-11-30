@@ -13,7 +13,7 @@ export const DONATION_ID = "__donation__";
 
 export function ecocashSteps() {
   return [
-    "Dial *200#",
+    "Dial *100#",
     "Select Pay Merchant",
     `Enter Merchant Code: ${ECOCASH_MERCHANT_CODE}`,
     "Enter the exact amount",
