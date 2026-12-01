@@ -14,6 +14,7 @@ export const metadata = {
   title: "Equipment Hire",
   description:
     "Request Sony ZV-E10 equipment hire from Oxsnow Studio in Maseru, Lesotho.",
+  alternates: { canonical: "/hire" },
 };
 
 export default async function HirePage({ searchParams }) {

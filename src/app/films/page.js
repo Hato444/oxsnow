@@ -7,6 +7,7 @@ export const metadata = {
   title: "Films & Projects",
   description:
     "Feature films, archival documentaries, educational series and behind-the-scenes projects from Oxsnow Studio.",
+  alternates: { canonical: "/films" },
 };
 
 export default function FilmsPage() {

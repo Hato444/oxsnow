@@ -7,6 +7,7 @@ import EventsFeed from "./EventsFeed";
 export const metadata = {
   title: "Events",
   description: "Premieres, community screenings, workshops and Academy sessions from Oxsnow Studio — Maseru and across Lesotho.",
+  alternates: { canonical: "/events" },
 };
 
 export default function EventsPage() {

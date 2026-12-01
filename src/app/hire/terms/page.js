@@ -10,6 +10,7 @@ export const metadata = {
   title: "Equipment Hire Terms",
   description:
     "Oxsnow Studio equipment hire terms — draft policies for review, plus collection, deposits, inspection and cancellation.",
+  alternates: { canonical: "/hire/terms" },
 };
 
 function DraftBadge({ status }) {

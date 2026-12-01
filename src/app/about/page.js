@@ -8,6 +8,7 @@ export const metadata = {
   title: "About",
   description:
     "Oxsnow Studio is an umbrella film studio in Lesotho — produced, broadcast, distributed and licensed from Maseru to the world.",
+  alternates: { canonical: "/about" },
 };
 
 const facts = [

@@ -1,5 +1,26 @@
 # Oxsnow Studio — project status and next actions
 
+## 2026-12-01 — Standard VOD price is now M10.00
+
+- [x] Standard film rent changed from M9.99 to **M10.00** (`FILM_PRICE = 1000` in `src/lib/vod/rules.mjs`). Display labels, checkout amount placeholders and the M-Pesa adapter all read from that single value via `src/lib/vod/pricing.js`; the VOD storefront, Cultural Pass panel and payment panels update automatically. Test in `tests/vod.test.mjs` updated to the new value.
+- [ ] The 30-day Cultural Pass was left at M99.99 because only the single-film price was requested. No pending EcoCash orders at the old price were checked in this session — confirm with the studio before go-live if any M9.99 report is still awaiting verification.
+
+## 2026-12-01 — Search visibility on Vercel (no tool repo installed locally)
+
+- [x] Located the remembered SEO material: there is **no local SEO tool repository**. The evidence is `C:\Users\User\oxsnow-audit.md` (19 Nov 2026 website audit, including a Search visibility section) which adapted the public Website Audit Suite methodology; no plugin or script was ever installed on this machine. The audit remains the checklist used here.
+- [x] Added `src/lib/seo.js` with the canonical `https://oxsnow.vercel.app` origin and Organization JSON-LD (real studio email, phone, Maseru address and official social profiles from `src/lib/site.js`).
+- [x] `src/app/layout.js` now sets `metadataBase`, canonical fallback, per-page-derived OG/Twitter titles and descriptions, OG image/site name/locale, and server-rendered Organization structured data.
+- [x] Added `src/app/robots.js` (allow public pages; disallow `/api/`, `/admin`, `/account`, `/watchlist`, `/hire/checkout`, `/hire/bookings`; advertise the sitemap) and `src/app/sitemap.js` (13 public URLs with change frequency and priority).
+- [x] Added self-referencing canonical URLs to the homepage, films, VOD, commercial, services, academy, hire, contact, about, events, gallery, hire quote and hire terms pages.
+- [x] VERIFIED locally after `npm run build`: `/robots.txt` and `/sitemap.xml` serve valid content; `/films` serves `<link rel="canonical" href="https://oxsnow.vercel.app/films">` plus unique "Films & Projects | Oxsnow Studio" OG/Twitter title and its own description; the homepage keeps the studio default OG title; `/vod` HTML contains M10.00 and only the intentionally separate M99.99 pass price. Vercel needs no config change — these are normal Next.js routes.
+- [ ] Remaining from the 19 Nov audit: dedicated server-rendered `/films/[slug]` pages with real card links, per-film Movie/VideoObject structured data, and a 1200×630 OG image. Submit the sitemap in Google Search Console and check coverage after deployment. These were not done in this session.
+
+## 2026-12-01 — Phone smoothness
+
+- [x] `src/components/EmberBackground.jsx`: coarse-pointer phones now render one static ember frame at DPR 1 with ~18 particles and no canvas shadow blur, instead of a full-screen `requestAnimationFrame` loop with 46 blurred particles. Existing reduced-motion behaviour and the desktop animation are unchanged.
+- [x] `src/components/HoverVideo.jsx`: in-view autoplay is skipped on Save-Data and slow-2g/2g/3g connections, and the video warm-up margin dropped from 600px to 300px so fewer clips buffer ahead on mobile.
+- [ ] Not verified here: real-device frame rate, Core Web Vitals field data, and a browser click-through; these need a physical phone. The 18 ESLint `<img>` warnings are pre-existing and untouched.
+
 ## 2026-11-30 — Standard VOD prices
 
 - [x] Standard film rent is now **M9.99** and the 30-day Cultural Pass is **M99.99**. Single source of truth: `FILM_PRICE = 999` / `PASS_PRICE = 9999` in `src/lib/vod/rules.mjs`, reused by the payment API and M-Pesa adapter; labels come from `src/lib/vod/pricing.js`.

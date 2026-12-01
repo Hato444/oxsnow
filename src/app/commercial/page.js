@@ -8,6 +8,7 @@ export const metadata = {
   title: "Commercial & Coverage",
   description:
     "Free-to-watch brand films, demonstrations, sessions and events covered by Oxsnow Studio.",
+  alternates: { canonical: "/commercial" },
 };
 
 export default async function CommercialPage() {

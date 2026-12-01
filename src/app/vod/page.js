@@ -12,6 +12,7 @@ export const metadata = {
   title: "VOD Storefront",
   description:
     "Rent current releases (TVOD) or unlock the Cultural Pass (SVOD) — Basotho history, diaspora favorites and behind-the-camera access.",
+  alternates: { canonical: "/vod" },
 };
 export const instant = false;
 

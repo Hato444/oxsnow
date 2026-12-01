@@ -19,12 +19,12 @@ const { Pool } = memory.adapters.createPg();
 const pool = new Pool();
 vod.useTestDatabase(pool);
 
-test("standard prices are M9.99 per film and M99.99 for the Cultural Pass", () => {
-  assert.equal(FILM_PRICE, 999);
+test("standard prices are M10.00 per film and M99.99 for the Cultural Pass", () => {
+  assert.equal(FILM_PRICE, 1000);
   assert.equal(PASS_PRICE, 9999);
-  assert.equal(FILM_PRICE_LABEL, "M9.99");
+  assert.equal(FILM_PRICE_LABEL, "M10.00");
   assert.equal(PASS_PRICE_LABEL, "M99.99");
-  assert.equal(FILM_PRICE_INPUT, "9.99");
+  assert.equal(FILM_PRICE_INPUT, "10.00");
   assert.equal(PASS_PRICE_INPUT, "99.99");
 });
 

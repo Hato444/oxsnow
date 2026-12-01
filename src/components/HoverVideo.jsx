@@ -14,9 +14,12 @@ export default function HoverVideo({ src, poster, className = "" }) {
   useEffect(() => {
     const mq = window.matchMedia("(hover: none), (pointer: coarse)");
     const update = () => {
-      const saveData = navigator.connection && navigator.connection.saveData;
+      const connection = navigator.connection || {};
+      const slow =
+        connection.saveData ||
+        ["slow-2g", "2g", "3g"].includes(connection.effectiveType);
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setTouch(mq.matches && !saveData && !reduced);
+      setTouch(mq.matches && !slow && !reduced);
     };
     update();
     mq.addEventListener?.("change", update);
@@ -44,7 +47,7 @@ export default function HoverVideo({ src, poster, className = "" }) {
           io.disconnect();
         }
       },
-      { rootMargin: "600px 0px" },
+      { rootMargin: "300px 0px" },
     );
     io.observe(v);
     return () => io.disconnect();

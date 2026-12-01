@@ -6,6 +6,7 @@ export const metadata = {
   title: "Contact & Partners",
   description:
     "Partner with Oxsnow Studio — broadcasters, schools, government and sponsors. Contact the studio or join the academy.",
+  alternates: { canonical: "/contact" },
 };
 
 const partnerTypes = [

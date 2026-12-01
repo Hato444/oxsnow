@@ -10,6 +10,7 @@ export const metadata = {
   title: "Request an Equipment Hire Quote",
   description:
     "Tell Oxsnow Studio about your production and get a custom equipment hire quote for Lesotho shoots.",
+  alternates: { canonical: "/hire/quote" },
 };
 
 export default async function HireQuotePage() {

@@ -9,6 +9,7 @@ export const metadata = {
   title: "Gallery",
   description:
     "Film covers, screenings, workshops and achievements from Oxsnow Studio.",
+  alternates: { canonical: "/gallery" },
 };
 
 function getImages() {
