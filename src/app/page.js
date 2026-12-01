@@ -40,8 +40,24 @@ export default function Home() {
             </p>
           </Reveal>
 
+          <Reveal delay={0.2}>
+            <div className="mt-8 rounded-xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+              <p className="text-[0.6rem] font-bold uppercase tracking-[0.24em] text-ember">
+                Choose your door
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <Link href="/admin" className="btn btn-primary !py-2.5 !text-[0.7rem]">
+                  Studio Admin →
+                </Link>
+                <Link href="/account" className="btn btn-ghost !py-2.5 !text-[0.7rem]">
+                  Customer →
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+
           <Reveal delay={0.24}>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
+            <div className="mt-6 flex flex-wrap items-center gap-4">
               <Link href="/films" className="btn btn-primary">
                 Explore Films
               </Link>

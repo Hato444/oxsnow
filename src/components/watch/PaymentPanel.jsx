@@ -489,10 +489,15 @@ export default function PaymentPanel({
                         autoComplete="off"
                         value={reference}
                         onChange={(e) => setReference(e.target.value)}
-                        placeholder="From your EcoCash SMS"
+                        placeholder="e.g. 1234ABCD5678"
                         disabled={pending || reported}
                         className="mt-2 h-11 w-full rounded-full border border-white/15 bg-black/40 px-4 text-sm text-silver outline-none placeholder:text-ash focus:border-ember disabled:opacity-50"
                       />
+                      <p className="mt-2 text-[0.65rem] leading-relaxed text-steel">
+                        Copy only the reference code from your EcoCash confirmation SMS —
+                        not the whole message. Example format: 1234ABCD5678 (your real
+                        code may look different).
+                      </p>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>

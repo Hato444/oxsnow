@@ -394,6 +394,7 @@ export default function Header() {
                   {[
                     { label: t("Community"), href: "/community", icon: MENU_ICONS.community, phoneOnly: true },
                     { label: t("Watchlist"), href: "/watchlist", icon: MENU_ICONS.watchlist, badge: count, phoneOnly: true },
+                    { label: "Studio Portal", href: "/portal", icon: MENU_ICONS.account },
                     { label: t("My Account"), href: "/account", icon: MENU_ICONS.account },
                   ].map((entry) => (
                     <Link
